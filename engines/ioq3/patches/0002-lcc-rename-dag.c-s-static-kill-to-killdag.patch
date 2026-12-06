@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: psdoom-plus contributors <psdoom-plus@localhost>
+Date: Sun, 6 Dec 2026 09:58:00 -0800
+Subject: [PATCH 2/9] lcc: rename dag.c's static kill() to killdag()
+
+Haiku's <stdlib.h> includes <sys/wait.h>, which declares kill() from
+<signal.h>, so the static kill(Symbol) in dag.c conflicts with it and
+q3rcc doesn't build there.
+---
+ code/tools/lcc/src/dag.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/code/tools/lcc/src/dag.c b/code/tools/lcc/src/dag.c
+index 459f569a..9c39c47b 100644
+--- a/code/tools/lcc/src/dag.c
++++ b/code/tools/lcc/src/dag.c
+@@ -25,7 +25,7 @@ static Symbol equated(Symbol);
+ static void fixup(Node);
+ static void labelnode(int);
+ static void list(Node);
+-static void kill(Symbol);
++static void killdag(Symbol);
+ static Node node(int, Node, Node, Symbol);
+ static void printdag1(Node, int, int);
+ static void printnode(Node, int, int);
+@@ -79,7 +79,7 @@ static struct dag *dagnode(int op, Node l, Node r, Symbol sym) {
+ Node newnode(int op, Node l, Node r, Symbol sym) {
+ 	return &dagnode(op, l, r, sym)->node;
+ }
+-static void kill(Symbol p) {
++static void killdag(Symbol p) {
+ 	int i;
+ 	struct dag **q;
+ 
+@@ -306,7 +306,7 @@ Node listnodes(Tree tp, int tlab, int flab) {
+ 		      forest->syms[1] = intconst(tp->kids[1]->type->align);
+ 		      if (isaddrop(tp->kids[0]->op)
+ 		      && !tp->kids[0]->u.sym->computed)
+-		      	kill(tp->kids[0]->u.sym);
++		      	killdag(tp->kids[0]->u.sym);
+ 		      else
+ 		      	reset();
+ 		      p = listnodes(tp->kids[1], 0, 0); } break;

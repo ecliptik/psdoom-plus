@@ -93,6 +93,16 @@ fi
 home=${PSQ3_HOME:-$HOME/.psdoom-q3}
 mkdir -p "$home/psdoom" "$home/base/baseoa" || exit 1
 cp -f "$mod" "$home/psdoom/" || exit 1
+# native cgame and ui, built where the data's QVMs are stubs (Haiku, with
+# Debian's OpenArena paks): the client loads them instead of the QVMs
+client_vms=
+if [ "$dedicated" = 0 ]; then
+	for f in "${mod%/*}"/cgame*.so "${mod%/*}"/ui*.so; do
+		[ -f "$f" ] || continue
+		cp -f "$f" "$home/psdoom/" || exit 1
+		client_vms=native
+	done
+fi
 # ioquake3 names amd64 x86_64; OpenArena's engine (the BSDs) says amd64
 case ${mod##*/} in
 qagamex86_64.so) cp -f "$mod" "$home/psdoom/qagameamd64.so" ;;
@@ -115,6 +125,7 @@ set -- +set com_basegame baseoa +set fs_basepath "$home/base" +set fs_homepath "
 	+set com_protocol 71 +set com_legacyprotocol 71 \
 	+set sv_maxclients 24 +set bot_enable 1 +set g_gametype 0 \
 	+set ps_args "${psargs# }" "$@"
+[ "$client_vms" = native ] && set -- +set vm_cgame 0 +set vm_ui 0 "$@"
 [ -n "$map" ] || set -- "$@" +map "${PSQ3_MAP:-oa_minia}"
 [ "$dedicated" = 1 ] && set -- +set dedicated 1 +set ttycon 0 "$@"
 exec "$engine" "$@"

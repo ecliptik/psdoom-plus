@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: psdoom-plus contributors <psdoom-plus@localhost>
+Date: Sun, 6 Dec 2026 09:58:00 -0800
+Subject: [PATCH 7/9] Haiku: show dialogs with alert, open folders with open
+
+Haiku has neither zenity, kdialog nor xmessage, so Sys_Dialog() never
+showed anything there. Haiku's own alert(1) exits with the number of
+the button pressed; it has no title, and its last button is the default,
+so the affirmative answer goes last. Folders open in Tracker with open(1)
+rather than xdg-open.
+---
+ code/sys/sys_unix.c | 62 +++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 60 insertions(+), 2 deletions(-)
+
+diff --git a/code/sys/sys_unix.c b/code/sys/sys_unix.c
+index 4b70bdd9..8c933150 100644
+--- a/code/sys/sys_unix.c
++++ b/code/sys/sys_unix.c
+@@ -1063,7 +1063,65 @@ void Sys_ErrorDialog( const char *error )
+ 	close( f );
+ }
+ 
+-#ifndef __APPLE__
++#if defined(__HAIKU__)
++/*
++==============
++Sys_Dialog
++
++Display a Haiku dialog box with alert(1), which has no title. Its exit
++status is the number of the button pressed, and its last button is the
++default one, so the affirmative button goes last.
++==============
++*/
++dialogResult_t Sys_Dialog( dialogType_t type, const char *message, const char *title )
++{
++	int exitCode;
++
++	Sys_ClearExecBuffer( );
++	Sys_AppendToExecBuffer( "alert" );
++
++	switch( type )
++	{
++		default:
++		case DT_INFO:      Sys_AppendToExecBuffer( "--info" ); break;
++		case DT_WARNING:   Sys_AppendToExecBuffer( "--warning" ); break;
++		case DT_ERROR:     Sys_AppendToExecBuffer( "--stop" ); break;
++		case DT_YES_NO:
++		case DT_OK_CANCEL: Sys_AppendToExecBuffer( "--idea" ); break;
++	}
++
++	Sys_AppendToExecBuffer( message );
++
++	switch( type )
++	{
++		default:
++			Sys_AppendToExecBuffer( "OK" );
++			break;
++
++		case DT_YES_NO:
++			Sys_AppendToExecBuffer( "No" );
++			Sys_AppendToExecBuffer( "Yes" );
++			break;
++
++		case DT_OK_CANCEL:
++			Sys_AppendToExecBuffer( "Cancel" );
++			Sys_AppendToExecBuffer( "OK" );
++			break;
++	}
++
++	exitCode = Sys_Exec( );
++
++	switch( type )
++	{
++		case DT_YES_NO:    if( exitCode == 0 || exitCode == 1 ) return exitCode ? DR_YES : DR_NO; break;
++		case DT_OK_CANCEL: if( exitCode == 0 || exitCode == 1 ) return exitCode ? DR_OK : DR_CANCEL; break;
++		default:           if( exitCode == 0 ) return DR_OK; break;
++	}
++
++	Com_DPrintf( S_COLOR_YELLOW "WARNING: failed to show a dialog\n" );
++	return DR_OK;
++}
++#elif !defined(__APPLE__)
+ /*
+ ==============
+ Sys_ZenityCommand
+@@ -1374,7 +1432,7 @@ qboolean Sys_OpenFolderInPlatformFileManager( const char *path )
+ {
+ 	Sys_ClearExecBuffer( );
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) || defined(__HAIKU__)
+ 	Sys_AppendToExecBuffer( "open" );
+ #else
+ 	Sys_AppendToExecBuffer( "xdg-open" );

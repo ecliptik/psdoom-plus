@@ -82,6 +82,12 @@ Quake 3 (OpenArena on ioquake3, the same process table): processes are bots name
 |---|---|
 | ![Quake 3](docs/screenshots/q3.jpg) htop under the crosshair | ![Quake 3 scoreboard](docs/screenshots/q3-scores.jpg) the scoreboard |
 
+On Haiku, the client facing Haiku's own teams: power_daemon (team 57) is a Gargoyle, and bash
+and sleep have just joined (ioquake3 with the [ioq3-haiku](https://github.com/ecliptik/ioq3-haiku)
+patches, llvmpipe, `-nopsact`).
+
+![Quake 3 on Haiku](docs/screenshots/q3-haiku.jpg)
+
 ## Layout
 
 | Path | What |

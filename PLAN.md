@@ -399,10 +399,15 @@ tv-\* guest), then the hub's vcctrl rigs on real 486/Pentium hardware, following
    dedicated server unchanged: 8/8 with real signals on Debian, FreeBSD, OpenBSD and NetBSD
    (FreeBSD/OpenBSD use the OpenArena package's own engine, as FreeBSD's ioquake3 is 1.36;
    the launcher links the paks with pak0 renamed so any ioquake3 runs OpenArena standalone).
-   Haiku: no ioquake3 ever supported it, so `engines/ioq3` pins ioquake3 with a ~40-line platform
-   patch (dedicated server tested; 8/8). That port becomes its own project (ioq3 for Haiku). README screenshots are from the
-   staged process table in tv-debian (Xvfb + llvmpipe). Stock OpenArena maps are used (their AAS);
-   no custom arena. Still to do: the Haiku client (SDL2 + GL), Quake3e.
+   Haiku: no ioquake3 ever supported it, so `engines/ioq3` pins ioquake3 with the Haiku patches of
+   the ioq3-haiku fork (9 code commits as of its `1c414665`: platform, client, Haiku paths,
+   `alert` dialogs, app signature, a main-thread signal fix); the dedicated server passes 8/8.
+   ✅ Haiku client (2026-12-06): `tools/psdev build ioq3` builds the client and both renderers,
+   and on Haiku `engines/q3` also builds OpenArena's cgame and ui as native modules, which
+   `psdoom-q3` loads (`vm_cgame 0`, `vm_ui 0`) because Debian's OpenArena paks carry stub QVMs.
+   Played on tv-haiku with llvmpipe and sound (emulated HDA): Haiku's teams join as bots. README
+   screenshots are from the staged process table in tv-debian (Xvfb + llvmpipe), plus the Haiku
+   client. Stock OpenArena maps are used (their AAS); no custom arena. Still to do: Quake3e.
 11. **Release**: ✅ **0.1.0** (2026-11-04): tag `v0.1.0` at `a188c21`, GitHub release with
     `CHANGELOG.md`'s notes and `psdoom-plus-0.1.0-dos.zip` (`make -C dos dist`; sha256
     `b11e3b5a…`). Release checks in tv-debian with real signals: libpsd 5/5, og 8/8, Chocolate 8/8,

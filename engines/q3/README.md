@@ -27,10 +27,14 @@ You need OpenArena 0.8.8 and an engine for it:
 | FreeBSD | `openarena` or `openarena-server` | OpenArena's own (`oa_ded`): the ioquake3 port is 1.36, which can only run `baseq3` |
 | OpenBSD | `openarena` or `openarena-server` | OpenArena's own (`openarena-server`) |
 | NetBSD | `openarena` | ioquake3 (pkgsrc's 2020 snapshot) |
-| Haiku | none: `tools/psdev build ioq3`, and OpenArena 0.8.8's `baseoa/*.pk3` in `~/config/non-packaged/data/openarena/baseoa` | ioquake3 with a small Haiku patch (`engines/ioq3`) |
+| Haiku | none: `tools/psdev build ioq3`, and OpenArena 0.8.8's `baseoa/*.pk3` in `~/config/non-packaged/data/openarena/baseoa` | ioquake3 with the Haiku patches of [ioq3-haiku](https://github.com/ecliptik/ioq3-haiku) (`engines/ioq3`) |
 
-ioquake3 has never supported Haiku: `engines/ioq3` pins it with a platform patch, and only the
-dedicated server has been tested there so far.
+ioquake3 has never supported Haiku upstream: `engines/ioq3` pins it with the Haiku patches from
+the ioq3-haiku fork (platform, client, Haiku paths and dialogs, a signal fix), and
+`tools/psdev build ioq3` builds the dedicated server, the client and both renderers. On Haiku
+`tools/psdev build q3` also builds OpenArena's client game and menus as native modules
+(`cgame`, `ui`), since Debian's OpenArena paks carry stub QVMs, and `psdoom-q3` loads them
+(`vm_cgame 0`, `vm_ui 0`) when it starts the client.
 
 ```sh
 tools/psdev build q3                        # fetch OpenArena's game code, patch, build

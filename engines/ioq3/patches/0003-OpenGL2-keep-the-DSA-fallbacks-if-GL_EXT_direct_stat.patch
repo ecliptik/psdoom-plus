@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: psdoom-plus contributors <psdoom-plus@localhost>
+Date: Sun, 6 Dec 2026 09:58:00 -0800
+Subject: [PATCH 3/9] OpenGL2: keep the DSA fallbacks if
+ GL_EXT_direct_state_access functions are missing
+
+Mesa on Haiku lists GL_EXT_direct_state_access, but SDL's Haiku backend
+only finds the GL functions that libGL.so exports, and the EXT DSA ones
+aren't among them. The renderer then called a NULL qglBindMultiTextureEXT
+in RE_BeginRegistration and crashed. Check that every DSA function was
+loaded and use the GLDSA_ fallbacks otherwise.
+---
+ code/renderergl2/tr_extensions.c | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/code/renderergl2/tr_extensions.c b/code/renderergl2/tr_extensions.c
+index b8efe6a5..34cc528d 100644
+--- a/code/renderergl2/tr_extensions.c
++++ b/code/renderergl2/tr_extensions.c
+@@ -338,6 +338,21 @@ void GLimp_InitExtraExtensions(void)
+ 		if (glRefConfig.directStateAccess)
+ 		{
+ 			QGL_EXT_direct_state_access_PROCS;
++
++			// Some GL libraries list the extension without exporting all of
++			// its functions (Mesa on Haiku, where SDL only finds the symbols
++			// that libGL exports), so keep the fallbacks if any is missing.
++#undef GLE
++#define GLE(ret, name, ...) if (!qgl##name) glRefConfig.directStateAccess = qfalse;
++			QGL_EXT_direct_state_access_PROCS;
++#undef GLE
++#define GLE(ret, name, ...) qgl##name = GLDSA_##name;
++			if (!glRefConfig.directStateAccess)
++			{
++				QGL_EXT_direct_state_access_PROCS;
++			}
++#undef GLE
++#define GLE(ret, name, ...) qgl##name = (name##proc *) SDL_GL_GetProcAddress("gl" #name);
+ 		}
+ 
+ 		ri.Printf(PRINT_ALL, result[glRefConfig.directStateAccess], extension);

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Quake 3 on Haiku, the client:** `engines/ioq3` now carries the Haiku patches of the
+  ioq3-haiku fork (client, Haiku paths and `alert` dialogs, and a fix for a crash when SIGTERM
+  or SIGINT lands on a thread other than the main one), and `tools/psdev build ioq3` builds the
+  client and its renderers as well as the server. On Haiku `engines/q3` builds OpenArena's
+  `cgame` and `ui` as native modules, which `psdoom-q3` loads when it starts the client, since
+  Debian's OpenArena paks carry stub QVMs. The real-signal test stays 8/8 on Haiku.
 - **`-pstestview`:** the closing picture lines up to four process monsters (a daemon and three
   user processes) across the view, with every label clear of the others, the weapon and the
   screen edges. The player is no longer caught mid-fall after being moved, which put the

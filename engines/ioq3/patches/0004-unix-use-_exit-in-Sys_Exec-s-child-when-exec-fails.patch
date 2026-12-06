@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: psdoom-plus contributors <psdoom-plus@localhost>
+Date: Sun, 6 Dec 2026 09:58:00 -0800
+Subject: [PATCH 4/9] unix: use _exit() in Sys_Exec's child when exec fails
+
+When none of zenity, kdialog or xmessage exists, the forked child called
+exit(), which runs the parent's atexit handlers and C++ destructors (SDL,
+the GL driver) in a single-threaded copy of the process. On Haiku that
+hangs the child, and the parent waits for it forever in Sys_ErrorDialog,
+so a fatal error never exits.
+---
+ code/sys/sys_unix.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/code/sys/sys_unix.c b/code/sys/sys_unix.c
+index 2ed5f1b0..06802421 100644
+--- a/code/sys/sys_unix.c
++++ b/code/sys/sys_unix.c
+@@ -106,8 +106,9 @@ static int Sys_Exec( void )
+ 		// Child
+ 		execvp( execArgv[ 0 ], execArgv );
+ 
+-		// Failed to execute
+-		exit( -1 );
++		// Failed to execute; _exit() so the child doesn't run the
++		// parent's atexit handlers (SDL, GL) which can hang it
++		_exit( -1 );
+ 
+ 		return -1;
+ 	}
