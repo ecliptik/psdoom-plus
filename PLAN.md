@@ -401,7 +401,7 @@ tv-\* guest), then the hub's vcctrl rigs on real 486/Pentium hardware, following
    (FreeBSD/OpenBSD use the OpenArena package's own engine, as FreeBSD's ioquake3 is 1.36;
    the launcher links the paks with pak0 renamed so any ioquake3 runs OpenArena standalone).
    Haiku: no ioquake3 ever supported it, so `engines/ioq3` pins ioquake3 with the Haiku patches of
-   the ioq3-haiku fork (9 code commits as of its `1c414665`: platform, client, Haiku paths,
+   the ioq3-haiku fork (9 code commits as of its `8e104a7a`: platform, client, Haiku paths,
    `alert` dialogs, app signature, a main-thread signal fix); the dedicated server passes 8/8.
    ✅ Haiku client (2026-12-06): `tools/psdev build ioq3` builds the client and both renderers,
    and on Haiku `engines/q3` also builds OpenArena's cgame and ui as native modules, which
