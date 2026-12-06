@@ -6,6 +6,9 @@
 *.so
 *.dylib
 
+# site-specific settings for tools/psdev (PSD_VM_CTL_HOST)
+/tools/psdev.local
+
 # fetched upstream engines (tools/psd fetch)
 /engines/*/src/
 

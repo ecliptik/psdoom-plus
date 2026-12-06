@@ -11,8 +11,13 @@ set -eu
 PROG=${0##*/}
 
 # Test VMs: clean-install guests on an isolated network, controlled through
-# a forced-command ssh key (one verb, one guest per call). Override for other labs.
-PSD_VM_CTL_HOST=${PSD_VM_CTL_HOST:-<user>@<vm-host>}
+# a forced-command ssh key (one verb, one guest per call). The control host
+# is site-specific: set PSD_VM_CTL_HOST (e.g. user@vmhost.example.ts.net) in
+# the environment or in tools/psdev.local, which git ignores.
+if [ -z "${PSD_VM_CTL_HOST:-}" ] && [ -r "$(dirname "$0")/psdev.local" ]; then
+	. "$(dirname "$0")/psdev.local"
+fi
+PSD_VM_CTL_HOST=${PSD_VM_CTL_HOST:-}
 PSD_VM_CTL_KEY=${PSD_VM_CTL_KEY:-$HOME/.ssh/testvm-ctl}
 PSD_VM_OSES="debian freebsd openbsd netbsd haiku"
 
@@ -58,6 +63,8 @@ cmd_vm() {
 		[ $# -eq 1 ] || die "vm $verb needs one os"
 		vm_os_ok "$1"
 		[ -r "$PSD_VM_CTL_KEY" ] || die "no control key at $PSD_VM_CTL_KEY"
+		[ -n "$PSD_VM_CTL_HOST" ] ||
+			die "set PSD_VM_CTL_HOST (or put it in tools/psdev.local)"
 		exec ssh -i "$PSD_VM_CTL_KEY" -o IdentitiesOnly=yes \
 			"$PSD_VM_CTL_HOST" "$verb" "tv-$1" ;;
 	ssh)
