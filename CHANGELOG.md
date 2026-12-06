@@ -13,8 +13,9 @@
   screen edges. The player is no longer caught mid-fall after being moved, which put the
   monsters low on screen. In the Doom engines, the DOS build and GZDoom/UZDoom.
   Placed monsters must stand on the player's floor, and the player can't be hurt while the
-  picture is up. `-pstesthold SECONDS` keeps it on screen for desktop screenshots (og,
-  Chocolate and Crispy; not yet in Woof!'s and DSDA-Doom's lists of psDooM options).
+  picture is up. `-pstesthold SECONDS` keeps it on screen for desktop screenshots (every Doom
+  engine; Woof! now lists it among the psDooM options it accepts, and DSDA-Doom takes any
+  `-ps` option).
 - **`-pstest` on a crowded level:** in the Doom engines a test target now takes the place of a
   process monster that isn't one when there's no room for it, as in Quake and Quake 3. On Haiku
   in classic mode (every team is a monster) the second target could miss its spot, and the

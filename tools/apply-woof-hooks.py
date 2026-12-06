@@ -197,6 +197,7 @@ edit("params.h", r"(static const char \*params_with_args\[\] = \{\n)",
 "-psnet",
 "-psprotect",
 "-pstest",
+"-pstesthold",
 "-pstestshot",
 """)
 edit("m_argv.c", r"(\n    for \(i = 0; i < arrlen\(params_with_args\); \+\+i\)\n)",
