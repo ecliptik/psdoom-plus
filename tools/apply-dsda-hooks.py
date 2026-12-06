@@ -7,8 +7,8 @@
 # helper for creating engines/dsda's psDooM patch (commit the result on the
 # psdoom-plus branch, then `tools/psdev export dsda`). DSDA-Doom saves and
 # key frames copy whole mobj_t structs, so pid monsters stay in them and
-# PS_Resync() re-adopts them after a restore. Labels are drawn by the
-# software renderer only.
+# PS_Resync() re-adopts them after a restore. The software renderer draws
+# labels with the sprites; the GL renderer in HU_Drawer's 2D pass.
 #
 # Copyright (C) 2026 psdoom-plus contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
@@ -167,5 +167,28 @@ edit("dsda/args.c", r"(    if \(dsda_argv\[argv_i\]\[0\] == '-' && !is_integer\)
         continue;  // psdoom-plus: libpsd and the glue read these
 
 """)
+
+# GL renderer: gld_ProjectSprite notes each labelled sprite it keeps, and
+# HU_Drawer projects and draws the labels in its 2D pass (psdoom/ps_gl.h)
+edit("gl_main.c", r'(\n#include "gl_opengl.h"\n)', r'\1#include "ps_gl.h"\n')
+edit("gl_main.c", r"(\nvoid gld_StartDrawScene\(void\)\n\{\n)",
+     r"""\1  PSE_DsdaGLLabelsReset();  // psdoom-plus: labels of this frame
+
+""")
+edit("gl_main.c", r"(\n  if \(dsda_ShowHealthBars\(\)\)\n  \{\n    gld_AddHealthBar\(thing, &sprite\);\n  \}\n)",
+     r"""\1
+  // psdoom-plus: where the floating pid/name label goes (top corners)
+  if (thing->ps_pid && thing->ps_draw)
+    PSE_DsdaGLLabel(thing->ps_pid, thing->ps_label,
+                    sprite.x1 * cos_inv_yaw + sprite.x, -(sprite.x1 * sin_inv_yaw) + sprite.z,
+                    sprite.x2 * cos_inv_yaw + sprite.x, -(sprite.x2 * sin_inv_yaw) + sprite.z,
+                    sprite.y + sprite.y1, sprite.fx, sprite.fy);
+""")
+edit("hu_stuff.c", r'(\n#include "[^"]+"[^\n]*\n)', r'\1#include "ps_gl.h"\n')
+edit("hu_stuff.c", r"(\n  V_BeginUIDraw\(\);\n)(\n  HU_DrawCrosshair\(\);\n)",
+     r"""\1
+  if (!V_IsSoftwareMode())
+    PSE_DsdaDrawGLLabels();  // psdoom-plus: GL labels
+\2""")
 
 print("hooked:", " ".join(sorted(set(done))))

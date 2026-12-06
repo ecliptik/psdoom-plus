@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **DSDA-Doom labels in OpenGL:** process labels now show in DSDA-Doom's OpenGL renderer too,
+  not only the software one. The GL renderer notes each labelled sprite it draws and projects
+  its top corners in the 2D pass, so a label sits where the software renderer puts it and
+  follows the same size cut-off.
 - **Quake 3 on Haiku, the client:** `engines/ioq3` now carries the Haiku patches of the
   ioq3-haiku fork (client, Haiku paths and `alert` dialogs, and a fix for a crash when SIGTERM
   or SIGINT lands on a thread other than the main one), and `tools/psdev build ioq3` builds the

@@ -375,7 +375,8 @@ tv-\* guest), then the hub's vcctrl rigs on real 486/Pentium hardware, following
    DSDA saves/key frames), so pid monsters stay in saves with their pid and `PS_Resync()` re-adopts
    them after a restore instead of being left out. Woof! 16 needs SDL3 3.4: when the system's is
    older (Debian 13) a static SDL3 3.4.20 is built at configure time. Labels: Woof! at any
-   resolution, DSDA-Doom in its software renderer (not the OpenGL one yet). *Exit met:* 8/8 (real
+   resolution, DSDA-Doom in both renderers (OpenGL since 2026-12-06: labelled sprites are noted in
+   `gld_ProjectSprite` and drawn in `HU_Drawer`'s 2D pass through `R_Project`). *Exit met:* 8/8 (real
    signals) for both on Debian, FreeBSD and Haiku. Not yet covered by `-pstest`: save/rewind
    re-adoption (works by construction; with the asynchronous `cmd` backend the first poll after a
    restore may come back empty, so restored monsters vanish and respawn on the next poll).

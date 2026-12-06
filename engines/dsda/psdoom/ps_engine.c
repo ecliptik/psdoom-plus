@@ -20,6 +20,7 @@
 
 #include "ps_engine.h"
 #include "ps_defs.h"
+#include "ps_gl.h"
 
 void	M_WriteText (int x, int y, const char* string, int cm);	// m_menu.c (patch)
 void	M_StartMessage (const char* string, void* routine, dboolean input);
@@ -109,4 +110,62 @@ void PSE_DrawLabel (long pid, const char* label, int x1, int x2, int top, int sc
     snprintf (buf, sizeof buf, "%ld", pid);
     M_WriteText (sx1, y, buf, CR_DEFAULT);
     M_WriteText (sx1, y + 6, label, CR_DEFAULT);
+}
+
+// GL labels: noted during the 3D pass, drawn in the 2D pass
+#define PS_GL_LABELS	64
+
+static struct
+{
+    long	pid;
+    char	label[8];
+    float	xl, zl, xr, zr, top;	// the sprite's top corners, GL space
+    int		scale;			// as vis->scale in the software renderer
+} gl_labels[PS_GL_LABELS];
+static int	gl_label_count;
+
+void PSE_DsdaGLLabelsReset (void)
+{
+    gl_label_count = 0;
+}
+
+void PSE_DsdaGLLabel (long pid, const char* label, float xl, float zl,
+	float xr, float zr, float top, int fx, int fy)
+{
+    // the depth R_ProjectSprite measures, for the same size cut-off
+    fixed_t	tz = FixedMul (fx - viewx, viewcos) + FixedMul (fy - viewy, viewsin);
+
+    if (gl_label_count >= PS_GL_LABELS || tz < 4 * FRACUNIT)
+	return;
+    gl_labels[gl_label_count].pid = pid;
+    memcpy (gl_labels[gl_label_count].label, label, sizeof gl_labels[0].label);
+    gl_labels[gl_label_count].label[sizeof gl_labels[0].label - 1] = '\0';
+    gl_labels[gl_label_count].xl = xl;
+    gl_labels[gl_label_count].zl = zl;
+    gl_labels[gl_label_count].xr = xr;
+    gl_labels[gl_label_count].zr = zr;
+    gl_labels[gl_label_count].top = top;
+    gl_labels[gl_label_count].scale = FixedDiv (projectiony, tz);
+    gl_label_count++;
+}
+
+// R_Project gives window coordinates, y up from the bottom of the screen
+void PSE_DsdaDrawGLLabels (void)
+{
+    int		i;
+
+    for (i = 0; i < gl_label_count; i++)
+    {
+	float	lx, ly, rx, ry, z;
+	int	x1, x2, top;
+
+	if (!R_Project (gl_labels[i].xl, gl_labels[i].top, gl_labels[i].zl, &lx, &ly, &z)
+	    || !R_Project (gl_labels[i].xr, gl_labels[i].top, gl_labels[i].zr, &rx, &ry, &z))
+	    continue;
+	x1 = (int)(lx < rx ? lx : rx);
+	x2 = (int)(lx < rx ? rx : lx);
+	top = SCREENHEIGHT - (int)(ly > ry ? ly : ry);
+	PSE_DrawLabel (gl_labels[i].pid, gl_labels[i].label, x1, x2, top,
+	    gl_labels[i].scale);
+    }
 }
