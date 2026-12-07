@@ -16,7 +16,7 @@ Repo: https://github.com/ecliptik/psdoom-plus (public, empty as of 2026-11-03).
 | Extra targets | **Local processes only.** No built-in Docker/Podman/Kubernetes backends (dropped 2026-11-03; kubedoom already does pods well). Containers, pods and anything else plug in via the psdoom-ng-compatible `cmd` hooks |
 | GZDoom family | Target **both GZDoom (4.14.x) and UZDoom** with one patch series and two `UPSTREAM` pins (added 2026-11-03) |
 | DOS | **og only**, built with the sdl-dos-ports hub's SDL3-DOS + DJGPP layer, kept **inside psdoom-plus** (`dos/`, hub `shared/` via git subtree, a hub `ports.yaml` entry pointing here). Monsters are **remote host processes** (via `psdoomd` over TCP) **and local TSRs/drivers** (MCB chain) (added 2026-11-03) |
-| Repo access | a pass entry (fine-grained, ecliptik/*, Contents + Workflows RW). Pushes use a one-off credential helper piping from `hpass`, so the token is never written to disk |
+| Repo access | Forgejo only; a Forgejo push mirror carries it to GitHub (owner decision, 2026-12-06). No GitHub credential on the agent VM |
 
 ## What psDooM actually is (from `orig/`)
 
@@ -192,7 +192,7 @@ are GPL-3.0. libpsd is **GPL-2.0-or-later** so it links into all of them.
 
 | OS | Process backend | Test guest |
 |---|---|---|
-| Debian 13 (and Linux in general) | `/proc` | `tv-debian` 192.0.2.11 |
+| Debian 13 (and Linux in general) | `/proc` | `tv-debian` |
 | FreeBSD 15.1 (DragonFly shares the code) | `sysctl KERN_PROC_PROC` / `kinfo_proc` | `tv-freebsd` .13 |
 | OpenBSD 7.9 | `sysctl KERN_PROC` / `kinfo_proc` (pledge-friendly) | `tv-openbsd` .12 |
 | NetBSD 11.0 | `sysctl KERN_PROC2` / `kinfo_proc2` | `tv-netbsd` .14 |
@@ -210,7 +210,7 @@ The existing clean-install **testvm** guests on the VM host are used. No new VMs
 - Control from the claude VM: `ssh -i ~/.ssh/testvm-ctl <user>@<vm-host>
   status|start|stop|revert tv-<os>` (one guest per call, logged). No approval or silence is needed.
 - Guests: 2 vCPU / 4 GiB each, **at most two up at once**. They sit on the isolated `testnet`
-  (a private NAT network, NAT egress only, no LAN or tailnet). Login is `claude` (Haiku: `user`) with
+  (a private NAT network, egress only, no LAN or tailnet). Login is `claude` (Haiku: `user`) with
   `~/.ssh/testvm_ed25519`, NOPASSWD sudo/doas.
 - `revert` resets to the pristine install, so all installed deps are lost. Each OS therefore gets an
   idempotent `tests/vm/bootstrap-<os>.sh` (toolchain, SDL2, Freedoom, Xvfb/x11vnc). If
@@ -425,7 +425,7 @@ tv-\* guest), then the hub's vcctrl rigs on real 486/Pentium hardware, following
 ## Open items
 
 - `gh`'s stored token on the claude VM is invalid. Pushes and `gh release` use
-  a pass entry (an inline credential helper / `GH_TOKEN=` per command);
+  a pass entry (an inline credential helper / `GH_TOKEN=` per command); superseded on 2026-12-06 by Forgejo-only pushes;
   proven by the v0.1.1 tag push and release.
 - IWADs: Freedoom for tests. Should commercial IWADs (for the stock-E1M1 courtyard path) be tested
   manually on the owner's own machine?

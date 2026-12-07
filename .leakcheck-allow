@@ -1,0 +1,7 @@
+# Known false positives (leakcheck). Patterns only; nothing private is named here.
+path orig/*
+host-path /boot/home/
+host-path /home/alice/
+host-path \$work/home/
+private-ip 10\.0\.2\.(2|15)\b
+private-ip -psnet 10\.0\.0\.1:1
